@@ -130,7 +130,7 @@ local tickTween = {}
 
 tickTween.parts = {}
 tickTween.values = {}
-tickTween.worlParts = {}
+tickTween.worldParts = {}
 tickTween.worldValues = {}
 
 function tickTween:addPartIfNeccesary(part, table)
@@ -159,7 +159,7 @@ end
 
 function tickTween:startTickValuesTable(table)
 	for value, data in pairs(table) do
-		data.change_func(data.next)
+		data.update_func(data.next)
 		data.prev = data.next
 	end
 end
@@ -196,7 +196,7 @@ end
 function tickTween:renderValuesTable(table, delta)
 	for value, data in pairs(table) do
 		if data.prev ~= data.next then
-			data.change_func(math.lerp(data.prev, data.next, delta))
+			data.update_func(math.lerp(data.prev, data.next, delta))
 		end
 	end
 end
@@ -206,11 +206,11 @@ end
 --#region PUBLIC
 
 ---@param name string
----@param starting_vaule number
----@param on_change function
+---@param starting_value number
+---@param update_func function
 ---@param world boolean|nil
 ---@return nil
-function tickTween:createValue(name, starting_value, on_change, world)
+function tickTween:createValue(name, starting_value, update_func, world)
 	world = world or false
 	local table
 	if world then
@@ -220,15 +220,15 @@ function tickTween:createValue(name, starting_value, on_change, world)
 	end
 	table[name] = {
 		next = starting_value,
-		change_func = on_change,
+		update_func = update_func,
 	}
-	on_change(starting_value)
+	update_func(starting_value)
 end
 
 ---@return nil
 function tickTween:startTick()
 	self:startTickPartsTable(self.parts)
-	self:startTickPartsTable(self.worlParts)
+	self:startTickPartsTable(self.worldParts)
 	self:startTickValuesTable(self.values)
 	self:startTickValuesTable(self.worldValues)
 end
@@ -239,7 +239,7 @@ end
 function tickTween:setPartPos(part, pos)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -259,7 +259,7 @@ end
 function tickTween:setPartQuat(part, quat)
     local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -286,7 +286,7 @@ end
 function tickTween:setPartScale(part, scale)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -305,7 +305,7 @@ end
 function tickTween:getPartPos(part)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -329,7 +329,7 @@ end
 function tickTween:getPartQuat(part)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -353,7 +353,7 @@ end
 function tickTween:getPartRot(part)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -377,7 +377,7 @@ end
 function tickTween:getPartScale(part)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -401,7 +401,7 @@ end
 function tickTween:teleportPartPos(part)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -421,7 +421,7 @@ end
 function tickTween:teleportPartRot(part)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -441,7 +441,7 @@ end
 function tickTween:teleportPartScale(part)
 	local table
 	if isPartWorldParented(part) then
-		table = self.worlParts
+		table = self.worldParts
 	else
 		table = self.parts
 	end
@@ -466,15 +466,23 @@ end
 
 ---@param name string
 ---@param value number
+---@param world boolean|nil
 ---@return nil
 function tickTween:setValue(name, value)
-	self.values[name].next = value
+	local world = self.worldValues[name] ~= nil
+	local table
+	if world then
+		table = self.worldValues
+	else
+		table = self.values
+	end
+	table[name].next = value
 end
 
----comment
 ---@param name any
 ---@param world any
-function tickTween:teleportValue(name, world)
+function tickTween:teleportValue(name)
+	local world = self.worldValues[name] ~= nil
 	local table
 	if world then
 		table = self.worldValues
@@ -487,16 +495,19 @@ end
 ---@return nil
 function tickTween:endTick()
 	self:endTickPartsTable(self.parts)
-	self:endTickPartsTable(self.worlParts)
+	self:endTickPartsTable(self.worldParts)
 end
 
+
+---@return nil
 function tickTween:render(delta)
 	self:renderPartsTable(self.parts, delta)
 	self:renderValuesTable(self.values, delta)
 end
 
+---@return nil
 function tickTween:world_render(delta)
-	self:renderPartsTable(self.worlParts, delta)
+	self:renderPartsTable(self.worldParts, delta)
 	self:renderValuesTable(self.worldValues, delta)
 end
 
