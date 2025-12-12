@@ -198,26 +198,17 @@ local alwaysPlayingAnims = {
 for i, animName in ipairs(alwaysPlayingAnims) do
 	local anim = animations.model[animName]
 	anim:play()
-	-- This function will be called constantly by tickTween,
-	-- it's what links the value with the animation's blend
 	local function setBlend(value)
 		anim:blend(value)
 	end
-	-- Register the value, and link it with the function.
-	-- Notice the .. " blend", this will make it so this value's
-	-- name is whatever the animation's name is plus " blend",
-	-- so walk will be stand will be "stand blend" and walk will
-	-- be "walk blend".
 	tickTween:createValue(animName .. " blend", 0, setBlend)
-	-- No need to manually set the animations blend to 0,
-	-- calling createValue implicitly calls setBlend
 end
 
 function events.tick()
 	tickTween:startTick()
 	local velocity = player:getVelocity()
 	local speed = velocity:length()
-	local walkBlend = speed / 0.21585 -- 0.21585 is the vanilla walk speed.
+	local walkBlend = speed / 0.21585
 	tickTween:setValue("walk blend", walkBlend)
 	tickTween:setValue("stand blend", 1 - walkBlend)
 	tickTween:endTick()
