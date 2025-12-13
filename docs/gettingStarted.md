@@ -99,7 +99,7 @@ end
 
 This code will work for a bit but then the cube will start doing weird things.
 
-Why? Because this api uses **quaternions** behind the scenes, and converting between quaternions and euler angles (what Figura uses, and by extension, the `setPartRot` and `getPartRot`) functions comes with some jank.
+Why? Because this api uses **quaternions** behind the scenes, and converting between quaternions and euler angles (what Figura uses, and by extension, `setPartRot` and `getPartRot`) comes with some jank.
 
 Sadly, the bast way to fix it is to keep track of the rotation in our own variable like so:
 
@@ -229,7 +229,7 @@ There are many issues with this code, such as:
 - It takes vertical speed into account
 - etc.
 
-Fixing thees issues is left as an exercise ti the reader, the point of this is to be a minimal example so people can understand what custom values do.
+Fixing thees issues is left as an exercise to the reader, the point of this is to be a minimal example so people can understand what custom values do.
 
 # Closing thoughts
 
